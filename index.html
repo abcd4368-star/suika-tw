@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14111a" />
+  <title>台灣夜市／社畜版：合成大西瓜｜物理掉落小遊戲・戰績圖卡</title>
+  <style>
+    :root {
+      --bg: #14111a;
+      --surface: #1e1928;
+      --surface-2: #282236;
+      --border: #3a314f;
+      --text: #f8fafc;
+      --muted: #a89ec0;
+      --accent: #facc15;
+      --accent-dark: #ca8a04;
+      --pink: #f43f5e;
+      --green: #22c55e;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 12px 92px;
+    }
+
+    /* 1. 頂部標題與控制 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #f97316, #e11d48);
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      margin: 1px 0 0;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-mini {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-mini.off { opacity: 0.48; }
+
+    /* 2. 主題雙模式切換 */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 6px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #1a1205;
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.25);
+    }
+
+    /* 3. 分數 HUD 列 */
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 0.92fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hud-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hud-val {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-val.best { color: #38bdf8; }
+
+    .next-box {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .next-preview {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* 4. 遊戲主畫布區 */
+    .game-shell {
+      position: relative;
+      background: linear-gradient(180deg, #1d1629 0%, #120e1a 100%);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 6px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+    }
+
+    .game-shell.danger {
+      border-color: #ef4444;
+      box-shadow: 0 0 22px rgba(239, 68, 68, 0.45);
+    }
+
+    .game-shell.shake {
+      animation: shakeBox 0.16s ease-out;
+    }
+
+    @keyframes shakeBox {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, 2px); }
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 13px;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+    }
+
+    /* 遊戲結束覆蓋層 */
+    .gameover-overlay {
+      position: absolute;
+      inset: 6px;
+      border-radius: 13px;
+      background: rgba(16, 12, 24, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      z-index: 10;
+    }
+
+    .gameover-overlay.open { display: flex; }
+
+    .go-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fde047;
+      margin-bottom: 4px;
+    }
+
+    .go-sub {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .go-score {
+      font-size: 42px;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.05;
+      margin-bottom: 4px;
+    }
+
+    .go-rank {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.18);
+      border: 1.5px solid #facc15;
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+
+    .go-btns {
+      width: 100%;
+      max-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-cta {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-cta.gold {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #1c1205;
+    }
+
+    .btn-cta.ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    /* 5. 進化路線圖列 */
+    .chain-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 11px;
+    }
+
+    .chain-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .chain-strip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .chain-strip::-webkit-scrollbar { display: none; }
+
+    .chain-item {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 7px;
+      flex-shrink: 0;
+      min-width: 50px;
+    }
+
+    .chain-item.unlocked {
+      border-color: rgba(250, 204, 21, 0.55);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .chain-item .ce { font-size: 16px; line-height: 1.1; }
+    .chain-item .cn { font-size: 10px; font-weight: 800; color: #e2e8f0; margin-top: 2px; white-space: nowrap; }
+    .chain-arrow { color: #6b5e85; font-size: 11px; font-weight: 900; flex-shrink: 0; }
+
+    /* 6. 酷澎分潤補給站 */
+    .section-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .section-title { font-size: 13.5px; font-weight: 900; }
+
+    .promo-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .promo-tab {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .promo-tab.active {
+      border-color: var(--accent);
+      background: rgba(250, 204, 21, 0.16);
+      color: #fef08a;
+    }
+
+    .promo-card {
+      display: block;
+      text-decoration: none;
+      border-radius: 13px;
+      padding: 12px 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    .promo-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .promo-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .promo-disclosure { font-size: 10.5px; opacity: 0.82; }
+    .promo-title { font-size: 15px; font-weight: 900; margin-bottom: 3px; }
+    .promo-desc { font-size: 12.5px; opacity: 0.92; margin-bottom: 8px; }
+    .promo-cta {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* 站長其他工具導流 */
+    .cross-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .cross-link {
+      display: block;
+      text-decoration: none;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 4px;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .cross-link .ico { font-size: 17px; margin-bottom: 2px; }
+    .cross-link .t { font-size: 11px; font-weight: 900; white-space: nowrap; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* 7. 底部固定列 */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(20, 17, 26, 0.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1.5px solid var(--border);
+      padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+      z-index: 40;
+    }
+
+    .bottom-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 8px;
+    }
+
+    .bottom-inner .btn-cta { padding: 12px 10px; font-size: 14px; }
+
+    /* 8. 戰績圖卡彈窗 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 430px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .modal-title { font-size: 15px; font-weight: 900; }
+
+    .modal-close {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cert-img-wrap {
+      background: #0d0a12;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 9px;
+      border: 1.5px solid var(--border);
+    }
+
+    #reportPreviewImg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+      -webkit-touch-callout: default;
+    }
+
+    .modal-btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .modal-btn-grid .btn-cta { padding: 10px 8px; font-size: 13px; }
+
+    .inapp-note {
+      display: none;
+      background: var(--surface-2);
+      border: 1.5px solid #594b78;
+      border-radius: 11px;
+      padding: 9px;
+      margin-bottom: 9px;
+      font-size: 12px;
+      color: #e2e8f0;
+      line-height: 1.48;
+    }
+
+    .inapp-note.show { display: block; }
+
+    .inapp-note-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    /* 純圖截圖模式 */
+    .pure-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 140;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .pure-overlay.open { display: flex; }
+
+    #pureImg {
+      max-width: 100%;
+      max-height: 85vh;
+      object-fit: contain;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .pure-bar {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .pure-overlay.clean-shot .pure-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pure-tip { font-size: 12px; color: #cbd5e1; }
+
+    .pure-close-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(20, 17, 26, 0.96);
+      color: #fff;
+      border: 2px solid var(--accent);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 160;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #reportCanvas { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- 1. 標題列 -->
+    <header class="header">
+      <div class="brand">
+        <div id="brandIcon" class="brand-icon">🧋</div>
+        <div class="brand-text">
+          <h1>台灣版・合成大西瓜</h1>
+          <p>按住拖曳瞄準放開掉落・相同碰撞升級</p>
+        </div>
+      </div>
+      <div class="header-btns">
+        <button id="btnSound" class="btn-mini" type="button">🔊 音效</button>
+        <button id="btnRestart" class="btn-mini" type="button">↻ 重來</button>
+      </div>
+    </header>
+
+    <!-- 2. 雙主題切換 -->
+    <div class="mode-switch">
+      <button id="btnModeFood" class="mode-btn active" type="button">🍢 台灣美食版</button>
+      <button id="btnModeOffice" class="mode-btn" type="button">💼 社畜進化版</button>
+    </div>
+
+    <!-- 3. 分數與下一顆預告 -->
+    <div class="hud-row">
+      <div class="hud-box">
+        <span class="hud-label">目前分數</span>
+        <span id="scoreVal" class="hud-val">0</span>
+      </div>
+      <div class="hud-box">
+        <span class="hud-label">本機最高分</span>
+        <span id="bestVal" class="hud-val best">0</span>
+      </div>
+      <div class="hud-box next-box">
+        <div>
+          <span class="hud-label">下一顆</span>
+          <div id="nextName" style="font-size:12px; font-weight:900; color:#e2e8f0;">珍珠</div>
+        </div>
+        <div id="nextPreview" class="next-preview">⚫</div>
+      </div>
+    </div>
+
+    <!-- 4. 純 Canvas 物理掉落主遊戲區 -->
+    <div id="gameShell" class="game-shell">
+      <canvas id="gameCanvas" width="400" height="540"></canvas>
+
+      <div id="gameoverOverlay" class="gameover-overlay">
+        <div class="go-title">💥 堆滿溢出啦！</div>
+        <div id="goSub" class="go-sub">本局最高合成：大雞排</div>
+        <div id="goScore" class="go-score">0</div>
+        <div id="goRank" class="go-rank">夜市新手吃貨</div>
+        <div class="go-btns">
+          <button id="btnGoReport" class="btn-cta gold" type="button">🏆 生成戰績圖卡炫耀</button>
+          <button id="btnGoRetry" class="btn-cta ghost" type="button">↻ 再來一局衝高分</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 進化路線圖 -->
+    <div class="chain-card">
+      <div class="chain-head">
+        <span id="chainTitle">🍢 台灣美食進化路線</span>
+        <span id="maxTierLabel" style="color:#fde047;">最高達成：—</span>
+      </div>
+      <div id="chainStrip" class="chain-strip"></div>
+    </div>
+
+    <!-- 6. 酷澎分潤補給站（純酷澎） -->
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">🍿 玩到肚子餓？酷澎火箭速配補給站</span>
+        <button id="btnShufflePromo" class="btn-mini" type="button" style="padding:4px 8px; font-size:11px;">換一個 ↻</button>
+      </div>
+      <div id="promoTabs" class="promo-tabs"></div>
+      <div id="promoCardContainer"></div>
+      <div class="footer-note">
+        本遊戲免費提供，部分推薦連結為聯盟分潤連結，不影響您的購買價格，感謝支持運作。
+      </div>
+    </section>
+
+    <!-- 7. 站長其他免費工具 -->
+    <section class="section-card">
+      <div class="section-head">
+        <span class="section-title">🕹️ 站長的其他免費小工具</span>
+      </div>
+      <div class="cross-grid">
+        <a class="cross-link" href="https://abcd4368-star.github.io/red-banner/" target="_blank" rel="noopener noreferrer">
+          <div class="ico">🧨</div>
+          <div class="t">厭世紅布條</div>
+        </a>
+        <a class="cross-link" href="https://abcd4368-star.github.io/moyu-muyu/" target="_blank" rel="noopener noreferrer">
+          <div class="ico">🪵</div>
+          <div class="t">功德木魚</div>
+        </a>
+        <a class="cross-link" href="https://abcd4368-star.github.io/jp-survival/" target="_blank" rel="noopener noreferrer">
+          <div class="ico">🇯🇵</div>
+          <div class="t">生存日語</div>
+        </a>
+        <a class="cross-link" href="https://abcd4368-star.github.io/-moyu-game/" target="_blank" rel="noopener noreferrer">
+          <div class="ico">🕵️</div>
+          <div class="t">薪水小偷</div>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <!-- 底部固定列 -->
+  <div class="bottom-bar">
+    <div class="bottom-inner">
+      <button id="btnOpenReport" class="btn-cta gold" type="button">🏆 生成最高分戰績卡</button>
+      <button id="btnSwitchModeBottom" class="btn-cta ghost" type="button">🔄 切換社畜版</button>
+    </div>
+  </div>
+
+  <!-- 戰績圖卡彈窗 -->
+  <div id="reportModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title">🏆 你的合成大西瓜戰績卡</span>
+        <button id="btnCloseReport" class="modal-close" type="button">關閉</button>
+      </div>
+      <div class="cert-img-wrap">
+        <img id="reportPreviewImg" alt="合成大西瓜最高分戰績卡" />
+      </div>
+      <div class="modal-btn-grid">
+        <button id="btnDownloadReport" class="btn-cta gold" type="button">⬇️ 下載戰績 PNG</button>
+        <button id="btnPureReport" class="btn-cta ghost" type="button">📸 純圖直接截圖</button>
+      </div>
+
+      <!-- 僅在 App 內建瀏覽器點下載時才顯示 -->
+      <div id="inAppNote" class="inapp-note">
+        <div id="inAppNoteText">📱 目前在 App 內建瀏覽器，系統限制直接下載。建議點「📸 純圖直接截圖」，或改用 Chrome 開啟就能一鍵存圖！</div>
+        <div class="inapp-note-btns">
+          <button id="btnNotePure" class="btn-cta gold" type="button" style="padding:8px; font-size:12px;">📸 開啟純圖截圖</button>
+          <button id="btnNoteExternal" class="btn-cta ghost" type="button" style="padding:8px; font-size:12px;">📋 複製網址用 Chrome 開</button>
+        </div>
+      </div>
+
+      <div id="modalPromoContainer"></div>
+    </div>
+  </div>
+
+  <!-- 純圖截圖模式 -->
+  <div id="pureOverlay" class="pure-overlay">
+    <img id="pureImg" alt="純圖模式預覽" />
+    <div class="pure-bar">
+      <div class="pure-tip">💡 點一下圖片可隱藏／顯示按鈕，截圖發脆零干擾</div>
+      <button id="btnClosePure" class="pure-close-btn" type="button">✕ 關閉純圖模式</button>
+    </div>
+  </div>
+
+  <canvas id="reportCanvas" width="1080" height="1350"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+     * 【站長專屬設定區】純酷澎分潤清單（隨時可增減酷澎商品連結）
+     * ===================================================================== */
+    const PROMO_LIST = [
+      {
+        id: 'snack',
+        tabLabel: '🍪 日韓零食',
+        badge: '🍪 酷澎人氣零嘴',
+        title: '玩夜市美食玩到餓？日韓餅乾零食快補貨',
+        desc: '半夜合成雞排跟珍奶越玩越餓！酷澎火箭速配日韓人氣餅乾零嘴，隔天直接送到家。',
+        cta: '逛逛酷澎日韓零食 →',
+        url: 'https://coupa.ng/cscYiN',
+        bg: 'linear-gradient(135deg, #4c1d95, #7e22ce)',
+        borderColor: '#c084fc'
+      },
+      {
+        id: 'coffee',
+        tabLabel: '☕ 提神咖啡',
+        badge: '☕ 酷澎火箭速配',
+        title: '社畜進化必備・咖啡飲料箱購特價',
+        desc: '想從菜鳥一路合成到財富自由？先來一箱冰美式或提神飲料，上班摸魚才有體力！',
+        cta: '搶購箱購咖啡優惠 →',
+        url: 'https://coupa.ng/cscYgq',
+        bg: 'linear-gradient(135deg, #451a03, #78350f)',
+        borderColor: '#d97706'
+      },
+      {
+        id: 'tissue',
+        tabLabel: '🧻 衛生紙',
+        badge: '🧻 酷澎箱購直送',
+        title: '居家必囤・衛生紙箱購直送免搬運',
+        desc: '差一毫米就能合成珍奶結果溢出來？囤一箱酷澎衛生紙，擦眼淚順便補日用品！',
+        cta: '看看箱購衛生紙 →',
+        url: 'https://coupa.ng/cscYmf',
+        bg: 'linear-gradient(135deg, #0c4a6e, #1e3a8a)',
+        borderColor: '#38bdf8'
+      }
+    ];
+
+    /* =====================================================================
+     * 雙主題進化階梯（9 階物理半徑、顏色、分數、稱號）
+     * ===================================================================== */
+    const RADII = [18, 24, 30, 37, 45, 54, 64, 75, 86];
+    const MERGE_SCORES = [2, 4, 8, 16, 32, 64, 128, 256, 512];
+
+    const MODES = {
+      food: {
+        id: 'food',
+        name: '台灣美食版',
+        icon: '🧋',
+        chainTitle: '🍢 台灣美食進化路線',
+        switchLabel: '🔄 切換社畜版',
+        accent: '#f97316',
+        bgGrad: ['#2a1810', '#120d16'],
+        items: [
+          { name: '珍珠',   emoji: '⚫', c1: '#78350f', c2: '#29150b', ring: '#fbbf24' },
+          { name: '滷蛋',   emoji: '🥚', c1: '#b45309', c2: '#451a03', ring: '#fde68a' },
+          { name: '臭豆腐', emoji: '🧈', c1: '#eab308', c2: '#854d0e', ring: '#fef08a' },
+          { name: '蚵仔煎', emoji: '🍳', c1: '#f97316', c2: '#9a3412', ring: '#fed7aa' },
+          { name: '鹽酥雞', emoji: '🍗', c1: '#f59e0b', c2: '#92400e', ring: '#fde68a' },
+          { name: '雞排',   emoji: '🥩', c1: '#ef4444', c2: '#7f1d1d', ring: '#fca5a5' },
+          { name: '滷肉飯', emoji: '🍚', c1: '#c2410c', c2: '#5c1d0c', ring: '#fdba74' },
+          { name: '珍奶',   emoji: '🧋', c1: '#d97706', c2: '#572a08', ring: '#fef08a' },
+          { name: '夜市霸主', emoji: '👑', c1: '#ec4899', c2: '#6b21a8', ring: '#fde047' }
+        ],
+        ranks: [
+          { min: 0,    title: '夜市路過觀光客', stamp: '剛逛夜市', comment: '才剛吃兩口珍珠跟滷蛋，肚子還沒飽再來一局！' },
+          { min: 300,  title: '巷口蚵仔煎常客', stamp: '吃貨入門', comment: '手腳俐落，已經聞到臭豆腐跟蚵仔煎的香味了！' },
+          { min: 900,  title: '罪惡雞排守護神', stamp: '熱量爆表', comment: '這分數已經夠你點一份大雞排不切不辣配鹽酥雞！' },
+          { min: 1800, title: '全糖珍奶大富翁', stamp: '珍奶制霸', comment: '竟然合成出終極珍奶等級，台灣夜市不能沒有你！' },
+          { min: 3200, title: '台灣夜市傳說霸主', stamp: '夜市霸主', comment: '從街頭吃到街尾完全沒對手，建議馬上點包酷澎零食慶祝！' }
+        ]
+      },
+      office: {
+        id: 'office',
+        name: '社畜進化版',
+        icon: '💼',
+        chainTitle: '💼 社畜進化路線',
+        switchLabel: '🔄 切換美食版',
+        accent: '#38bdf8',
+        bgGrad: ['#101c2c', '#100d1a'],
+        items: [
+          { name: '菜鳥',     emoji: '🐣', c1: '#22c55e', c2: '#14532d', ring: '#bbf7d0' },
+          { name: '加班狗',   emoji: '🐶', c1: '#0ea5e9', c2: '#0c4a6e', ring: '#bae6fd' },
+          { name: '摸魚王',   emoji: '🐟', c1: '#14b8a6', c2: '#115e59', ring: '#99f6e4' },
+          { name: '小組長',   emoji: '💼', c1: '#6366f1', c2: '#312e81', ring: '#c7d2fe' },
+          { name: '主管',     emoji: '👔', c1: '#8b5cf6', c2: '#4c1d95', ring: '#ddd6fe' },
+          { name: '畫餅總監', emoji: '🥧', c1: '#d946ef', c2: '#701a75', ring: '#f5d0fe' },
+          { name: '慣老闆',   emoji: '😤', c1: '#ef4444', c2: '#7f1d1d', ring: '#fecaca' },
+          { name: '董事長',   emoji: '🎩', c1: '#f59e0b', c2: '#78350f', ring: '#fde68a' },
+          { name: '財富自由', emoji: '💎', c1: '#eab308', c2: '#854d0e', ring: '#fef08a' }
+        ],
+        ranks: [
+          { min: 0,    title: '試用期迷途菜鳥', stamp: '準時打卡', comment: '剛入職還沒學會摸魚技巧，再多練兩局保飯碗！' },
+          { min: 300,  title: '資深帶薪摸魚王', stamp: '薪水小偷', comment: '已經掌握躲進茶水間偷玩合成遊戲的職場精髓！' },
+          { min: 900,  title: '部門微笑老油條', stamp: '情緒穩定', comment: '一路晉升到主管階層，嘴上說好的心裡已準備下班！' },
+          { min: 1800, title: '畫餅慣老闆剋星', stamp: '職場大老', comment: '連慣老闆都被你合成掉了，離提離職只差一步！' },
+          { min: 3200, title: '財富自由傳說級', stamp: '財富自由', comment: '恭喜直接原地退休！明天起不用再看鬧鐘臉色！' }
+        ]
+      }
+    };
+
+    /* =====================================================================
+     * 環境偵測與本機紀錄
+     * ===================================================================== */
+    const ua = navigator.userAgent || '';
+    const isLineBrowser = /Line\//i.test(ua);
+    const isInAppBrowser = /Line\/|FBAN|FBAV|FB_IAB|Instagram|Barcelona|Threads/i.test(ua);
+
+    const STORAGE_KEY = 'suika_tw_v1';
+    const saved = {
+      bestFood: 0,
+      bestOffice: 0,
+      maxTierFood: 0,
+      maxTierOffice: 0,
+      soundOn: true
+    };
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        if (typeof p.bestFood === 'number') saved.bestFood = p.bestFood;
+        if (typeof p.bestOffice === 'number') saved.bestOffice = p.bestOffice;
+        if (typeof p.maxTierFood === 'number') saved.maxTierFood = p.maxTierFood;
+        if (typeof p.maxTierOffice === 'number') saved.maxTierOffice = p.maxTierOffice;
+        if (typeof p.soundOn === 'boolean') saved.soundOn = p.soundOn;
+      } catch (e) {}
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+     * Web Audio 合成音效（零外部依賴、連擊升調超爽）
+     * ===================================================================== */
+    let audioCtx = null;
+    function getAC() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playDropSfx() {
+      if (!saved.soundOn) return;
+      const ac = getAC();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(340, now);
+      o.frequency.exponentialRampToValueAtTime(160, now + 0.08);
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(now);
+      o.stop(now + 0.1);
+    }
+
+    function playMergeSfx(tier, combo) {
+      if (!saved.soundOn) return;
+      const ac = getAC();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const baseFreq = 260 + tier * 58 + Math.min(combo, 6) * 35;
+
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(baseFreq, now);
+      o.frequency.exponentialRampToValueAtTime(baseFreq * 1.48, now + 0.13);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.26, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(now);
+      o.stop(now + 0.24);
+
+      if (tier >= 5) {
+        const bell = ac.createOscillator();
+        const bg = ac.createGain();
+        bell.type = 'sine';
+        bell.frequency.setValueAtTime(baseFreq * 2, now + 0.03);
+        bg.gain.setValueAtTime(0.14, now + 0.03);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        bell.connect(bg);
+        bg.connect(ac.destination);
+        bell.start(now + 0.03);
+        bell.stop(now + 0.36);
+      }
+    }
+
+    function playGameOverSfx() {
+      if (!saved.soundOn) return;
+      const ac = getAC();
+      if (!ac) return;
+      const now = ac.currentTime;
+      [330, 260, 195].forEach((f, idx) => {
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, now + idx * 0.14);
+        g.gain.setValueAtTime(0.1, now + idx * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.2);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(now + idx * 0.14);
+        o.stop(now + idx * 0.14 + 0.22);
+      });
+    }
+
+    /* =====================================================================
+     * 物理遊戲核心狀態與參數
+     * ===================================================================== */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 400;
+    const H = 540;
+    const WALL_PAD = 8;
+    const DANGER_Y = 104;
+    const DROP_Y = 50;
+    const GRAVITY = 1320;
+    const SUBSTEPS = 6;
+    const FIXED_DT = 1 / 60;
+
+    let currentMode = 'food';
+    let promoIndex = 0; // 預設先顯示酷澎日韓餅乾零食，與夜市美食超搭！
+    let balls = [];
+    let particles = [];
+    let popups = [];
+    let nextId = 1;
+
+    let score = 0;
+    let maxTierReached = 0;
+    let mergeCount = 0;
+    let comboCount = 0;
+    let lastMergeTime = 0;
+    let currentDropTier = 0;
+    let nextDropTier = 1;
+    let aimX = W / 2;
+    let isDragging = false;
+    let dropCooldown = 0;
+    let dangerTimer = 0;
+    let isGameOver = false;
+
+    /* DOM 參照 */
+    const brandIcon = document.getElementById('brandIcon');
+    const btnModeFood = document.getElementById('btnModeFood');
+    const btnModeOffice = document.getElementById('btnModeOffice');
+    const btnSwitchModeBottom = document.getElementById('btnSwitchModeBottom');
+    const btnSound = document.getElementById('btnSound');
+    const scoreVal = document.getElementById('scoreVal');
+    const bestVal = document.getElementById('bestVal');
+    const nextName = document.getElementById('nextName');
+    const nextPreview = document.getElementById('nextPreview');
+    const gameShell = document.getElementById('gameShell');
+    const gameoverOverlay = document.getElementById('gameoverOverlay');
+    const goSub = document.getElementById('goSub');
+    const goScore = document.getElementById('goScore');
+    const goRank = document.getElementById('goRank');
+    const chainTitle = document.getElementById('chainTitle');
+    const maxTierLabel = document.getElementById('maxTierLabel');
+    const chainStrip = document.getElementById('chainStrip');
+    const promoTabs = document.getElementById('promoTabs');
+    const promoCardContainer = document.getElementById('promoCardContainer');
+    const modalPromoContainer = document.getElementById('modalPromoContainer');
+    const reportModal = document.getElementById('reportModal');
+    const reportCanvas = document.getElementById('reportCanvas');
+    const reportPreviewImg = document.getElementById('reportPreviewImg');
+    const inAppNote = document.getElementById('inAppNote');
+    const inAppNoteText = document.getElementById('inAppNoteText');
+    const btnNoteExternal = document.getElementById('btnNoteExternal');
+    const pureOverlay = document.getElementById('pureOverlay');
+    const pureImg = document.getElementById('pureImg');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function getModeCfg() {
+      return MODES[currentMode];
+    }
+
+    function getBestScore() {
+      return currentMode === 'food' ? saved.bestFood : saved.bestOffice;
+    }
+
+    function setBestScore(val) {
+      if (currentMode === 'food') {
+        if (val > saved.bestFood) saved.bestFood = val;
+      } else {
+        if (val > saved.bestOffice) saved.bestOffice = val;
+      }
+      saveLocal();
+    }
+
+    function getSavedMaxTier() {
+      return currentMode === 'food' ? saved.maxTierFood : saved.maxTierOffice;
+    }
+
+    function updateSavedMaxTier(tier) {
+      if (currentMode === 'food') {
+        if (tier > saved.maxTierFood) saved.maxTierFood = tier;
+      } else {
+        if (tier > saved.maxTierOffice) saved.maxTierOffice = tier;
+      }
+      saveLocal();
+    }
+
+    function getRankInfo(modeId, sc) {
+      const list = MODES[modeId].ranks;
+      let chosen = list[0];
+      for (const r of list) {
+        if (sc >= r.min) chosen = r;
+      }
+      return chosen;
+    }
+
+    function randomSpawnTier() {
+      // 前 5 階依權重隨機掉落，初期容易合成上手
+      const r = Math.random();
+      if (r < 0.30) return 0;
+      if (r < 0.56) return 1;
+      if (r < 0.78) return 2;
+      if (r < 0.92) return 3;
+      return 4;
+    }
+
+    function updateHudUI() {
+      const cfg = getModeCfg();
+      scoreVal.textContent = score.toLocaleString('zh-TW');
+      bestVal.textContent = Math.max(score, getBestScore()).toLocaleString('zh-TW');
+
+      const nxt = cfg.items[nextDropTier];
+      nextName.textContent = nxt.name;
+      nextPreview.textContent = nxt.emoji;
+      nextPreview.style.background = `radial-gradient(circle at 35% 30%, ${nxt.c1}, ${nxt.c2})`;
+      nextPreview.style.borderColor = nxt.ring;
+
+      const bestTier = Math.max(maxTierReached, getSavedMaxTier());
+      maxTierLabel.textContent = `最高達成：${cfg.items[bestTier].emoji} ${cfg.items[bestTier].name}`;
+
+      chainStrip.innerHTML = '';
+      cfg.items.forEach((it, idx) => {
+        const div = document.createElement('div');
+        div.className = 'chain-item' + (idx <= maxTierReached ? ' unlocked' : '');
+        div.innerHTML = `<span class="ce">${it.emoji}</span><span class="cn">${it.name}</span>`;
+        chainStrip.appendChild(div);
+        if (idx < cfg.items.length - 1) {
+          const arr = document.createElement('span');
+          arr.className = 'chain-arrow';
+          arr.textContent = '→';
+          chainStrip.appendChild(arr);
+        }
+      });
+    }
+
+    function resetGame() {
+      balls = [];
+      particles = [];
+      popups = [];
+      score = 0;
+      maxTierReached = 0;
+      mergeCount = 0;
+      comboCount = 0;
+      dropCooldown = 0;
+      dangerTimer = 0;
+      isGameOver = false;
+      currentDropTier = randomSpawnTier();
+      nextDropTier = randomSpawnTier();
+      aimX = W / 2;
+
+      gameShell.classList.remove('danger');
+      gameoverOverlay.classList.remove('open');
+
+      const cfg = getModeCfg();
+      brandIcon.textContent = cfg.icon;
+      chainTitle.textContent = cfg.chainTitle;
+      btnSwitchModeBottom.textContent = cfg.switchLabel;
+      btnModeFood.classList.toggle('active', currentMode === 'food');
+      btnModeOffice.classList.toggle('active', currentMode === 'office');
+
+      updateHudUI();
+    }
+
+    function switchMode(modeId) {
+      if (currentMode === modeId) return;
+      currentMode = modeId;
+      // 切換到社畜版時自動輪播酷澎咖啡，切回美食版切回日韓零食
+      promoIndex = modeId === 'food' ? 0 : 1;
+      renderPromo();
+      resetGame();
+      showToast(`已切換至「${MODES[modeId].name}」！`);
+    }
+
+    function clampAimX(rawX) {
+      const r = RADII[currentDropTier];
+      return Math.max(WALL_PAD + r + 2, Math.min(W - WALL_PAD - r - 2, rawX));
+    }
+
+    function dropCurrentBall() {
+      if (isGameOver || dropCooldown > 0) return;
+      const r = RADII[currentDropTier];
+      const x = clampAimX(aimX);
+
+      balls.push({
+        id: nextId++,
+        tier: currentDropTier,
+        x,
+        y: DROP_Y,
+        vx: (Math.random() - 0.5) * 8,
+        vy: 30,
+        r,
+        mass: r * r,
+        angle: 0,
+        age: 0,
+        touched: false,
+        scalePop: 1.0,
+        merging: false
+      });
+
+      playDropSfx();
+      dropCooldown = 0.42;
+      currentDropTier = nextDropTier;
+      nextDropTier = randomSpawnTier();
+      aimX = clampAimX(aimX);
+      updateHudUI();
+    }
+
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const spd = 70 + Math.random() * 170;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 40,
+          r: 3 + Math.random() * 4.5,
+          color,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function spawnPopup(x, y, text, color, big) {
+      popups.push({
+        x: Math.max(55, Math.min(W - 55, x)),
+        y,
+        text,
+        color: color || '#fef08a',
+        big: !!big,
+        life: 0.95,
+        maxLife: 0.95
+      });
+    }
+
+    /* =====================================================================
+     * 物理更新迴圈（6 次子步進確保堆疊穩定不穿模）
+     * ===================================================================== */
+    function stepPhysics(dt) {
+      if (dropCooldown > 0) dropCooldown = Math.max(0, dropCooldown - dt);
+
+      const subDt = dt / SUBSTEPS;
+      const cfg = getModeCfg();
+
+      for (let s = 0; s < SUBSTEPS; s++) {
+        // 1. 重力與移動
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.vy += GRAVITY * subDt;
+          b.x += b.vx * subDt;
+          b.y += b.vy * subDt;
+          b.vx *= 0.9985;
+          b.vy *= 0.9985;
+          b.angle += b.vx * subDt * 0.012;
+          if (s === 0) {
+            b.age += dt;
+            if (b.scalePop > 1) {
+              b.scalePop = Math.max(1, b.scalePop - dt * 2.4);
+            }
+          }
+
+          // 左右牆壁與地板碰撞
+          const leftBound = WALL_PAD + b.r;
+          const rightBound = W - WALL_PAD - b.r;
+          const floorBound = H - WALL_PAD - b.r;
+
+          if (b.x < leftBound) {
+            b.x = leftBound;
+            if (b.vx < 0) b.vx = -b.vx * 0.22;
+          } else if (b.x > rightBound) {
+            b.x = rightBound;
+            if (b.vx > 0) b.vx = -b.vx * 0.22;
+          }
+
+          if (b.y > floorBound) {
+            b.y = floorBound;
+            if (b.vy > 0) b.vy = -b.vy * 0.16;
+            b.vx *= 0.94;
+            b.touched = true;
+          }
+        }
+
+        // 2. 球體兩兩碰撞與合成判定
+        const pendingMerges = [];
+        for (let i = 0; i < balls.length; i++) {
+          const a = balls[i];
+          if (a.merging) continue;
+          for (let j = i + 1; j < balls.length; j++) {
+            const b = balls[j];
+            if (b.merging) continue;
+
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distSq = dx * dx + dy * dy;
+            const minDist = a.r + b.r;
+
+            if (distSq < minDist * minDist) {
+              a.touched = true;
+              b.touched = true;
+
+              // 相同階級直接觸發合成！
+              if (a.tier === b.tier) {
+                a.merging = true;
+                b.merging = true;
+                pendingMerges.push([a, b]);
+                continue;
+              }
+
+              const dist = Math.sqrt(distSq) || 0.001;
+              const nx = dx / dist;
+              const ny = dy / dist;
+              const overlap = minDist - dist;
+
+              // 依質量比例分離重疊
+              const totalMass = a.mass + b.mass;
+              const ratioA = b.mass / totalMass;
+              const ratioB = a.mass / totalMass;
+              const sep = overlap * 0.82;
+              a.x -= nx * sep * ratioA;
+              a.y -= ny * sep * ratioA;
+              b.x += nx * sep * ratioB;
+              b.y += ny * sep * ratioB;
+
+              // 速度衝量回應
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const velAlongNormal = rvx * nx + rvy * ny;
+              if (velAlongNormal < 0) {
+                const restitution = 0.14;
+                const imp = (-(1 + restitution) * velAlongNormal) / (1 / a.mass + 1 / b.mass);
+                const ix = imp * nx;
+                const iy = imp * ny;
+                a.vx -= ix / a.mass;
+                a.vy -= iy / a.mass;
+                b.vx += ix / b.mass;
+                b.vy += iy / b.mass;
+
+                // 切線阻尼減少抖動
+                const tx = -ny;
+                const ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const fric = -vt * 0.04;
+                a.vx -= fric * tx * ratioA;
+                a.vy -= fric * ty * ratioA;
+                b.vx += fric * tx * ratioB;
+                b.vy += fric * ty * ratioB;
+              }
+            }
+          }
+        }
+
+        // 3. 處理本子步的合成事件
+        if (pendingMerges.length) {
+          const removeIds = new Set();
+          const nowMs = performance.now();
+
+          for (const [a, b] of pendingMerges) {
+            removeIds.add(a.id);
+            removeIds.add(b.id);
+
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+
+            if (nowMs - lastMergeTime < 1300) {
+              comboCount += 1;
+            } else {
+              comboCount = 1;
+            }
+            lastMergeTime = nowMs;
+            mergeCount += 1;
+
+            const maxIdx = cfg.items.length - 1;
+            if (a.tier >= maxIdx) {
+              // 兩顆最高階碰撞：超級大爆發消去並加巨額分數！
+              const gain = 800;
+              score += gain;
+              setBestScore(score);
+              playMergeSfx(maxIdx, comboCount);
+              spawnParticles(mx, my, '#fde047', 24);
+              spawnPopup(mx, my - 10, `🎉 終極大滿貫 +${gain}`, '#fde047', true);
+              triggerShake();
+            } else {
+              const newTier = a.tier + 1;
+              const nr = RADII[newTier];
+              const clampedX = Math.max(WALL_PAD + nr, Math.min(W - WALL_PAD - nr, mx));
+              const clampedY = Math.min(H - WALL_PAD - nr, my);
+
+              balls.push({
+                id: nextId++,
+                tier: newTier,
+                x: clampedX,
+                y: clampedY,
+                vx: (a.vx + b.vx) * 0.28,
+                vy: Math.min((a.vy + b.vy) * 0.25, -45),
+                r: nr,
+                mass: nr * nr,
+                angle: 0,
+                age: 0.4,
+                touched: true,
+                scalePop: 1.24,
+                merging: false
+              });
+
+              const comboBonus = comboCount >= 2 ? (comboCount - 1) * 4 : 0;
+              const gain = MERGE_SCORES[newTier] + comboBonus;
+              score += gain;
+              setBestScore(score);
+
+              if (newTier > maxTierReached) {
+                maxTierReached = newTier;
+                updateSavedMaxTier(newTier);
+                if (newTier >= 5) {
+                  showToast(`🎉 成功合成【${cfg.items[newTier].emoji} ${cfg.items[newTier].name}】！`);
+                }
+              }
+
+              const newItem = cfg.items[newTier];
+              playMergeSfx(newTier, comboCount);
+              spawnParticles(clampedX, clampedY, newItem.ring, newTier >= 5 ? 16 : 9);
+              const label = comboCount >= 2
+                ? `${comboCount}連擊！+${gain}`
+                : `${newItem.name} +${gain}`;
+              spawnPopup(clampedX, clampedY - nr * 0.4, label, newItem.ring, newTier >= 5 || comboCount >= 3);
+
+              if (newTier >= 5) triggerShake();
+            }
+          }
+
+          balls = balls.filter(b => !removeIds.has(b.id));
+          updateHudUI();
+        }
+      }
+
+      // 4. 更新粒子與飄字
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.vy += 420 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 42 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) popups.splice(i, 1);
+      }
+
+      // 5. 紅線溢出判定（已落地且停留超過 2.4 秒才結算）
+      let anyOverflow = false;
+      for (const b of balls) {
+        if (b.touched && b.age > 1.0 && (b.y - b.r) < DANGER_Y) {
+          anyOverflow = true;
+          break;
+        }
+      }
+
+      if (anyOverflow) {
+        dangerTimer += dt;
+        gameShell.classList.add('danger');
+        if (dangerTimer >= 2.4) {
+          triggerGameOver();
+        }
+      } else {
+        dangerTimer = Math.max(0, dangerTimer - dt * 2.5);
+        if (dangerTimer <= 0.05) gameShell.classList.remove('danger');
+      }
+    }
+
+    function triggerShake() {
+      gameShell.classList.remove('shake');
+      void gameShell.offsetWidth;
+      gameShell.classList.add('shake');
+    }
+
+    function triggerGameOver() {
+      isGameOver = true;
+      setBestScore(score);
+      updateSavedMaxTier(maxTierReached);
+      playGameOverSfx();
+
+      const cfg = getModeCfg();
+      const topItem = cfg.items[maxTierReached];
+      const rank = getRankInfo(currentMode, score);
+
+      goSub.textContent = `本局最高合成：${topItem.emoji} ${topItem.name}（共合成 ${mergeCount} 次）`;
+      goScore.textContent = `${score.toLocaleString('zh-TW')} 分`;
+      goRank.textContent = `稱號：【${rank.title}】`;
+      gameoverOverlay.classList.add('open');
+    }
+
+    /* =====================================================================
+     * Canvas 繪製（光澤球體 + 清晰 Emoji + 小字標籤）
+     * ===================================================================== */
+    function drawBall(c, x, y, r, tier, scalePop, alpha) {
+      const cfg = getModeCfg();
+      const item = cfg.items[tier];
+      const drawR = r * (scalePop || 1);
+
+      c.save();
+      c.translate(x, y);
+      if (alpha !== undefined) c.globalAlpha = alpha;
+
+      // 球體主漸層
+      const grad = c.createRadialGradient(-drawR * 0.3, -drawR * 0.32, drawR * 0.12, 0, 0, drawR);
+      grad.addColorStop(0, item.c1);
+      grad.addColorStop(1, item.c2);
+
+      c.beginPath();
+      c.arc(0, 0, drawR, 0, Math.PI * 2);
+      c.fillStyle = grad;
+      c.fill();
+
+      // 外圈亮邊
+      c.lineWidth = Math.max(2, drawR * 0.065);
+      c.strokeStyle = item.ring;
+      c.stroke();
+
+      // 頂部反光
+      c.beginPath();
+      c.ellipse(-drawR * 0.24, -drawR * 0.34, drawR * 0.32, drawR * 0.16, -0.45, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255, 255, 255, 0.24)';
+      c.fill();
+
+      // 中央圖示與小字標籤
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      if (drawR >= 29) {
+        const emojiPx = Math.round(drawR * 0.86);
+        c.font = `${emojiPx}px sans-serif`;
+        c.fillText(item.emoji, 0, -drawR * 0.14);
+
+        const labelPx = Math.max(10, Math.min(18, Math.round(drawR * 0.27)));
+        c.font = `900 ${labelPx}px "Noto Sans TC", sans-serif`;
+        c.lineWidth = 3;
+        c.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        c.strokeText(item.name, 0, drawR * 0.52);
+        c.fillStyle = '#ffffff';
+        c.fillText(item.name, 0, drawR * 0.52);
+      } else {
+        const emojiPx = Math.round(drawR * 1.05);
+        c.font = `${emojiPx}px sans-serif`;
+        c.fillText(item.emoji, 0, 1);
+      }
+
+      c.restore();
+    }
+
+    function renderGame() {
+      const cfg = getModeCfg();
+
+      // 背景漸層
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, cfg.bgGrad[0]);
+      bg.addColorStop(1, cfg.bgGrad[1]);
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 容器內框線
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(WALL_PAD, DANGER_Y, W - WALL_PAD * 2, H - DANGER_Y - WALL_PAD);
+
+      // 頂部危險紅虛線
+      ctx.save();
+      const pulse = dangerTimer > 0 ? 0.55 + Math.sin(performance.now() * 0.015) * 0.45 : 0.42;
+      ctx.strokeStyle = dangerTimer > 0 ? `rgba(239, 68, 68, ${pulse})` : 'rgba(248, 113, 113, 0.42)';
+      ctx.lineWidth = dangerTimer > 0 ? 3 : 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(WALL_PAD, DANGER_Y);
+      ctx.lineTo(W - WALL_PAD, DANGER_Y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (dangerTimer > 0) {
+        const leftSec = Math.max(0, 2.4 - dangerTimer).toFixed(1);
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '900 12px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`⚠️ 快滿出來了！${leftSec}s`, W - 14, DANGER_Y - 7);
+      } else {
+        ctx.fillStyle = 'rgba(248, 113, 113, 0.6)';
+        ctx.font = '700 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText('警戒線', W - 14, DANGER_Y - 6);
+      }
+      ctx.restore();
+
+      // 瞄準虛線與待掉落球體
+      if (!isGameOver && dropCooldown <= 0.08) {
+        const cx = clampAimX(aimX);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(cx, DROP_Y);
+        ctx.lineTo(cx, H - WALL_PAD);
+        ctx.stroke();
+        ctx.restore();
+
+        drawBall(ctx, cx, DROP_Y, RADII[currentDropTier], currentDropTier, 1, 0.96);
+      }
+
+      // 繪製場上所有球體
+      for (const b of balls) {
+        drawBall(ctx, b.x, b.y, b.r, b.tier, b.scalePop, 1);
+      }
+
+      // 粒子特效
+      for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 飄字得分
+      for (const pop of popups) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
+        ctx.textAlign = 'center';
+        ctx.font = pop.big ? '900 20px "Noto Sans TC", sans-serif' : '900 15px "Noto Sans TC", sans-serif';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.strokeText(pop.text, pop.x, pop.y);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+        ctx.restore();
+      }
+    }
+
+    let lastTime = performance.now();
+    let acc = 0;
+    function gameLoop(now) {
+      const frameDt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isGameOver) {
+        acc += frameDt;
+        while (acc >= FIXED_DT) {
+          stepPhysics(FIXED_DT);
+          acc -= FIXED_DT;
+        }
+      }
+      renderGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* =====================================================================
+     * 觸控與滑鼠拖曳瞄準事件
+     * ===================================================================== */
+    function clientXToCanvasX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * W;
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      if (isGameOver) return;
+      e.preventDefault();
+      isDragging = true;
+      aimX = clampAimX(clientXToCanvasX(e.clientX));
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      if (!isDragging || isGameOver) return;
+      e.preventDefault();
+      aimX = clampAimX(clientXToCanvasX(e.clientX));
+    });
+
+    canvas.addEventListener('pointerup', e => {
+      if (!isDragging || isGameOver) return;
+      e.preventDefault();
+      isDragging = false;
+      aimX = clampAimX(clientXToCanvasX(e.clientX));
+      dropCurrentBall();
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+      isDragging = false;
+    });
+
+    /* =====================================================================
+     * 純酷澎分潤卡片渲染
+     * ===================================================================== */
+    function buildPromoHTML(item) {
+      return `
+        <a class="promo-card" href="${item.url}" target="_blank" rel="noopener noreferrer"
+           style="background:${item.bg}; border-color:${item.borderColor};">
+          <div class="promo-card-top">
+            <span class="promo-badge">${item.badge}</span>
+            <span class="promo-disclosure">含分潤連結 / 贊助推薦</span>
+          </div>
+          <div class="promo-title">${item.title}</div>
+          <div class="promo-desc">${item.desc}</div>
+          <span class="promo-cta">${item.cta}</span>
+        </a>
+      `;
+    }
+
+    function renderPromo() {
+      promoTabs.innerHTML = '';
+      PROMO_LIST.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'promo-tab' + (idx === promoIndex ? ' active' : '');
+        btn.textContent = item.tabLabel;
+        btn.addEventListener('click', () => {
+          promoIndex = idx;
+          renderPromo();
+        });
+        promoTabs.appendChild(btn);
+      });
+      const cur = PROMO_LIST[promoIndex];
+      promoCardContainer.innerHTML = buildPromoHTML(cur);
+      modalPromoContainer.innerHTML = buildPromoHTML(cur);
+    }
+
+    /* =====================================================================
+     * 最高分戰績圖卡 Canvas 生成（1080x1350 適合脆 / IG 限動曬分）
+     * ===================================================================== */
+    function drawRoundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function wrapLines(c, text, maxW) {
+      const lines = [];
+      let line = '';
+      for (const ch of text) {
+        if (c.measureText(line + ch).width > maxW && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line += ch;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function generateReportImage() {
+      const c = reportCanvas.getContext('2d');
+      const RW = 1080;
+      const RH = 1350;
+      const cfg = getModeCfg();
+      const displayScore = Math.max(score, getBestScore());
+      const bestTier = Math.max(maxTierReached, getSavedMaxTier());
+      const topItem = cfg.items[bestTier];
+      const rank = getRankInfo(currentMode, displayScore);
+
+      // 背景漸層
+      const bg = c.createRadialGradient(RW * 0.5, RH * 0.32, 60, RW * 0.5, RH * 0.5, 920);
+      bg.addColorStop(0, cfg.bgGrad[0]);
+      bg.addColorStop(1, '#0e0b14');
+      c.fillStyle = bg;
+      c.fillRect(0, 0, RW, RH);
+
+      // 雙層金邊框
+      c.strokeStyle = cfg.accent;
+      c.lineWidth = 6;
+      drawRoundRect(c, 42, 42, RW - 84, RH - 84, 34);
+      c.stroke();
+
+      c.strokeStyle = 'rgba(255,255,255,0.2)';
+      c.lineWidth = 2;
+      drawRoundRect(c, 58, 58, RW - 116, RH - 116, 26);
+      c.stroke();
+
+      // 標題
+      c.textAlign = 'center';
+      c.fillStyle = cfg.accent;
+      c.font = '800 32px "Noto Sans TC", sans-serif';
+      c.fillText(`— 台灣版合成大西瓜・${cfg.name} —`, RW / 2, 130);
+
+      c.fillStyle = '#ffffff';
+      c.font = '900 62px "Noto Sans TC", sans-serif';
+      c.fillText('最高分戰績鑑定卡', RW / 2, 214);
+
+      // 稱號徽章
+      drawRoundRect(c, 160, 260, RW - 320, 92, 46);
+      c.fillStyle = 'rgba(250, 204, 21, 0.16)';
+      c.fill();
+      c.strokeStyle = '#facc15';
+      c.lineWidth = 3.5;
+      c.stroke();
+
+      c.fillStyle = '#fef08a';
+      c.font = '900 44px "Noto Sans TC", sans-serif';
+      c.fillText(`【${rank.title}】`, RW / 2, 321);
+
+      // 超大最高分數
+      c.fillStyle = '#9ca3af';
+      c.font = '700 30px "Noto Sans TC", sans-serif';
+      c.fillText('歷史最高戰績分數', RW / 2, 426);
+
+      c.save();
+      c.shadowColor = 'rgba(250, 204, 21, 0.42)';
+      c.shadowBlur = 26;
+      c.fillStyle = '#fde047';
+      c.font = '900 144px "Noto Sans TC", sans-serif';
+      c.fillText(displayScore.toLocaleString('zh-TW'), RW / 2, 570);
+      c.restore();
+
+      // 最高合成代表圖示卡
+      drawRoundRect(c, 110, 630, RW - 220, 178, 24);
+      c.fillStyle = 'rgba(255,255,255,0.06)';
+      c.fill();
+      c.strokeStyle = topItem.ring;
+      c.lineWidth = 3;
+      c.stroke();
+
+      // 左側畫出最高合成的大球
+      const ballX = 240;
+      const ballY = 719;
+      const ballR = 62;
+      const bGrad = c.createRadialGradient(ballX - 18, ballY - 20, 8, ballX, ballY, ballR);
+      bGrad.addColorStop(0, topItem.c1);
+      bGrad.addColorStop(1, topItem.c2);
+      c.beginPath();
+      c.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+      c.fillStyle = bGrad;
+      c.fill();
+      c.strokeStyle = topItem.ring;
+      c.lineWidth = 4;
+      c.stroke();
+      c.font = '62px sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(topItem.emoji, ballX, ballY + 2);
+
+      // 右側說明最高達成
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = '#a89ec0';
+      c.font = '700 28px "Noto Sans TC", sans-serif';
+      c.fillText('最高解鎖合成物', 346, 696);
+
+      c.fillStyle = '#ffffff';
+      c.font = '900 54px "Noto Sans TC", sans-serif';
+      c.fillText(`${topItem.name}（Lv.${bestTier + 1}/9）`, 346, 764);
+
+      // 9 階解鎖進度列
+      drawRoundRect(c, 110, 838, RW - 220, 108, 20);
+      c.fillStyle = 'rgba(0,0,0,0.3)';
+      c.fill();
+      cfg.items.forEach((it, idx) => {
+        const ix = 166 + idx * 93;
+        const iy = 892;
+        c.save();
+        c.globalAlpha = idx <= bestTier ? 1 : 0.25;
+        c.font = '40px sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(it.emoji, ix, iy);
+        c.restore();
+      });
+
+      // 評語＋復古紅章
+      drawRoundRect(c, 110, 976, RW - 220, 192, 24);
+      c.fillStyle = 'rgba(255,255,255,0.05)';
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,0.12)';
+      c.lineWidth = 2;
+      c.stroke();
+
+      c.textAlign = 'left';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = cfg.accent;
+      c.font = '800 28px "Noto Sans TC", sans-serif';
+      c.fillText('【戰績總評】', 144, 1028);
+
+      c.fillStyle = '#f1f5f9';
+      c.font = '700 31px "Noto Sans TC", sans-serif';
+      const lines = wrapLines(c, rank.comment, RW - 450);
+      lines.forEach((ln, idx) => c.fillText(ln, 144, 1080 + idx * 44));
+
+      // 右下紅章
+      c.save();
+      c.translate(864, 1072);
+      c.rotate(-0.15);
+      const sz = 144;
+      drawRoundRect(c, -sz / 2, -sz / 2, sz, sz, 18);
+      c.fillStyle = 'rgba(239, 68, 68, 0.14)';
+      c.fill();
+      c.strokeStyle = '#ef4444';
+      c.lineWidth = 7;
+      c.stroke();
+      drawRoundRect(c, -sz / 2 + 12, -sz / 2 + 12, sz - 24, sz - 24, 10);
+      c.lineWidth = 2.5;
+      c.stroke();
+
+      const ch = Array.from(rank.stamp);
+      c.fillStyle = '#ef4444';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = '900 46px "Kaiti TC", "DFKai-SB", "Noto Serif TC", serif';
+      c.fillText(ch[0] || '', -30, -28);
+      c.fillText(ch[1] || '',  30, -28);
+      c.fillText(ch[2] || '', -30,  30);
+      c.fillText(ch[3] || '',  30,  30);
+      c.restore();
+
+      // 底部日期
+      const d = new Date();
+      const dateStr = `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'alphabetic';
+      c.fillStyle = '#a89ec0';
+      c.font = '700 26px "Noto Sans TC", sans-serif';
+      c.fillText(`挑戰日期：${dateStr}  ｜  免費線上玩「台灣版合成大西瓜」`, RW / 2, 1246);
+
+      return reportCanvas.toDataURL('image/png');
+    }
+
+    function openReportModal() {
+      reportPreviewImg.src = generateReportImage();
+      inAppNote.classList.remove('show');
+      reportModal.classList.add('open');
+    }
+
+    function openPureMode() {
+      pureImg.src = generateReportImage();
+      pureOverlay.classList.remove('clean-shot');
+      pureOverlay.classList.add('open');
+    }
+
+    function reportCanvasToBlob() {
+      return new Promise((resolve, reject) => {
+        if (reportCanvas.toBlob) {
+          reportCanvas.toBlob(b => (b ? resolve(b) : reject(new Error('blob fail'))), 'image/png', 1.0);
+        } else {
+          try {
+            const bin = atob(reportCanvas.toDataURL('image/png').split(',')[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          } catch (e) {
+            reject(e);
+          }
+        }
+      });
+    }
+
+    async function handleDownloadReport() {
+      if (isInAppBrowser) {
+        inAppNote.classList.add('show');
+        showToast('💡 內建瀏覽器請點「純圖直接截圖」或切 Chrome');
+        return;
+      }
+      try {
+        generateReportImage();
+        const blob = await reportCanvasToBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `台灣版合成大西瓜戰績_${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast('✅ 已開始下載高畫質戰績圖卡！');
+      } catch (e) {
+        inAppNote.classList.add('show');
+      }
+    }
+
+    function openExternalOrCopy() {
+      const cleanUrl = location.origin + location.pathname;
+      if (isLineBrowser) {
+        location.href = cleanUrl + '?openExternalBrowser=1';
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cleanUrl)
+          .then(() => showToast('📋 已複製網址！請貼到 Chrome 開啟存圖'))
+          .catch(() => showToast('請點右上角 ⋯ 選擇「在瀏覽器中開啟」'));
+      } else {
+        showToast('請點右上角 ⋯ 選擇「在瀏覽器中開啟」');
+      }
+    }
+
+    /* =====================================================================
+     * 初始化事件綁定
+     * ===================================================================== */
+    function init() {
+      loadSaved();
+
+      btnSound.classList.toggle('off', !saved.soundOn);
+      btnSound.textContent = saved.soundOn ? '🔊 音效' : '🔇 靜音';
+
+      if (isLineBrowser) {
+        btnNoteExternal.textContent = '🚀 跳轉外部瀏覽器';
+        inAppNoteText.textContent = '📱 LINE 內建瀏覽器限制存圖，請點下方「跳轉外部瀏覽器」或直接「開啟純圖截圖」！';
+      }
+
+      btnModeFood.addEventListener('click', () => switchMode('food'));
+      btnModeOffice.addEventListener('click', () => switchMode('office'));
+      btnSwitchModeBottom.addEventListener('click', () => switchMode(currentMode === 'food' ? 'office' : 'food'));
+
+      btnSound.addEventListener('click', () => {
+        saved.soundOn = !saved.soundOn;
+        saveLocal();
+        btnSound.classList.toggle('off', !saved.soundOn);
+        btnSound.textContent = saved.soundOn ? '🔊 音效' : '🔇 靜音';
+        if (saved.soundOn) playDropSfx();
+      });
+
+      document.getElementById('btnRestart').addEventListener('click', () => {
+        resetGame();
+        showToast('↻ 已重新開局！');
+      });
+
+      document.getElementById('btnGoRetry').addEventListener('click', resetGame);
+      document.getElementById('btnGoReport').addEventListener('click', openReportModal);
+      document.getElementById('btnOpenReport').addEventListener('click', openReportModal);
+
+      document.getElementById('btnCloseReport').addEventListener('click', () => reportModal.classList.remove('open'));
+      reportModal.addEventListener('click', e => { if (e.target === reportModal) reportModal.classList.remove('open'); });
+      document.getElementById('btnDownloadReport').addEventListener('click', handleDownloadReport);
+      document.getElementById('btnPureReport').addEventListener('click', () => {
+        reportModal.classList.remove('open');
+        openPureMode();
+      });
+      document.getElementById('btnNotePure').addEventListener('click', () => {
+        reportModal.classList.remove('open');
+        openPureMode();
+      });
+      btnNoteExternal.addEventListener('click', openExternalOrCopy);
+
+      pureImg.addEventListener('click', () => pureOverlay.classList.toggle('clean-shot'));
+      document.getElementById('btnClosePure').addEventListener('click', () => pureOverlay.classList.remove('open'));
+
+      document.getElementById('btnShufflePromo').addEventListener('click', () => {
+        promoIndex = (promoIndex + 1) % PROMO_LIST.length;
+        renderPromo();
+      });
+
+      renderPromo();
+      resetGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    init();
+  </script>
+</body>
+</html>
